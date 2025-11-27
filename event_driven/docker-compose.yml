@@ -1,0 +1,39 @@
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  articles-db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: articles
+    ports:
+      - "5433:5432"
+
+  recommender-db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: recommender
+    ports:
+      - "5434:5432"
+
+  article-service:
+    build: .
+    command: uvicorn article_service.app:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    depends_on:
+      - redis
+      - articles-db
+
+  recommendation-service:
+    build: .
+    command: python recommendation_service/worker.py
+    depends_on:
+      - redis
+      - recommender-db

@@ -1,0 +1,74 @@
+[project]
+name = "news_recommender_project"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+dependencies = [
+    # Monolith
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "psycopg2-binary",
+    "pydantic",
+
+    # Event-driven services
+    "redis",
+    "aiokafka",
+
+    # Load testing
+    "locust",
+    "ruff",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nrp_scripts*", "monolith*", "event_driven*", "shared*"]
+
+[project.scripts]
+run-monolith = "nrp_scripts.cli:run_monolith"
+run-article-service = "nrp_scripts.cli:run_article_service"
+run-recommendation-worker = "nrp_scripts.cli:run_recommendation_worker"
+run-recommendation-service = "nrp_scripts.cli:run_recommendation_service"
+run-locust-monolith = "nrp_scripts.cli:run_locust_monolith"
+run-locust-eventdriven = "nrp_scripts.cli:run_locust_eventdriven"
+run-locust-comparison = "nrp_scripts.cli:run_locust_comparison"
+run-all = "nrp_scripts.cli:run_all"
+
+
+[tool.ruff]
+line-length = 120
+indent-width = 4
+
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle
+    "F",     # Pyflakes
+    "I",     # isort
+    "B",     # flake8-bugbear
+    "ASYNC", # flake8-async
+    "T10",   # flake8-debugger
+    "ISC",   # flake8-implicit-str-concat
+    "ICN",   # flake8-import-conventions
+    "PIE",   # flake8-pie
+    "BLE",   # flake8-blind-except
+    "SIM",   # flake8-simplify
+    "PTH",   # flake8-use-pathlib
+    "FIX",   # flake8 - fix me
+    "N",     # pep8-naming
+    "UP",    # pyupgrade
+]
+ignore = [
+    "ISC001", # Disabled to avoid unexpected behaviour on `ruff format .`
+]
+
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
